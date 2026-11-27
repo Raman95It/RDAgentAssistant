@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title_create">PIN बनाएँ</string>
+    <string name="lock_title_enter">अपना PIN दर्ज करें</string>
+    <string name="lock_pin_label">पिन कोड</string>
+    <string name="lock_submit">जारी रखें</string>
+    <string name="lock_error_format">4 अंकों का PIN दर्ज करें.</string>
+    <string name="lock_error_wrong">यह PIN सही नहीं है.</string>
+    <string name="lock_biometric">बायोमेट्रिक का उपयोग करें</string>
+    <string name="lock_biometric_title">RD Agent Assistant खोलें</string>
+    <string name="lock_biometric_cancel">रद्द करें</string>
+    <string name="home_title">आधार होम</string>
+    <string name="home_ready">RD Agent Assistant इस डिवाइस पर तैयार है.</string>
+    <string name="home_database_error">डिवाइस का डेटाबेस नहीं खोला जा सका.</string>
+</resources>

@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">RD Agent Assistant</string>
+    <string name="lock_title_create">Create a PIN</string>
+    <string name="lock_title_enter">Enter your PIN</string>
+    <string name="lock_pin_label">PIN code</string>
+    <string name="lock_submit">Continue</string>
+    <string name="lock_error_format">Enter a 4-digit PIN.</string>
+    <string name="lock_error_wrong">That PIN is not correct.</string>
+    <string name="lock_biometric">Use biometrics</string>
+    <string name="lock_biometric_title">Unlock RD Agent Assistant</string>
+    <string name="lock_biometric_cancel">Cancel</string>
+    <string name="home_title">Foundation home</string>
+    <string name="home_ready">RD Agent Assistant is ready on this device.</string>
+    <string name="home_database_error">The on-device database could not be opened.</string>
 </resources>

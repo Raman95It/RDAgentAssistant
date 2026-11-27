@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title_create">PIN உருவாக்கவும்</string>
+    <string name="lock_title_enter">உங்கள் PIN-ஐ உள்ளிடவும்</string>
+    <string name="lock_pin_label">பின் குறியீடு</string>
+    <string name="lock_submit">தொடரவும்</string>
+    <string name="lock_error_format">4 இலக்க PIN-ஐ உள்ளிடவும்.</string>
+    <string name="lock_error_wrong">அந்த PIN சரியல்ல.</string>
+    <string name="lock_biometric">பயோமெட்ரிக் பயன்படுத்தவும்</string>
+    <string name="lock_biometric_title">RD Agent Assistant-ஐ திறக்கவும்</string>
+    <string name="lock_biometric_cancel">ரத்து செய்</string>
+    <string name="home_title">அடிப்படை முகப்பு</string>
+    <string name="home_ready">RD Agent Assistant இந்த சாதனத்தில் தயார்.</string>
+    <string name="home_database_error">சாதனத்தில் உள்ள தரவுத்தளத்தை திறக்க முடியவில்லை.</string>
+</resources>

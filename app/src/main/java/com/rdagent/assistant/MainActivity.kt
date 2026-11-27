@@ -1,47 +1,54 @@
 package com.rdagent.assistant
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.rdagent.assistant.navigation.AppNav
+import com.rdagent.assistant.ui.home.HomeScreen
+import com.rdagent.assistant.ui.lock.LockScreen
 import com.rdagent.assistant.ui.theme.RDAgentAssistantTheme
+import dagger.hilt.android.AndroidEntryPoint
 
-class MainActivity : ComponentActivity() {
+@AndroidEntryPoint
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             RDAgentAssistantTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                FoundationNavHost()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    RDAgentAssistantTheme {
-        Greeting("Android")
+fun FoundationNavHost(
+    navController: NavHostController = rememberNavController(),
+) {
+    NavHost(
+        navController = navController,
+        startDestination = AppNav.startDestination,
+    ) {
+        composable(AppNav.LOCK) {
+            LockScreen(
+                onUnlocked = {
+                    navController.navigate(AppNav.HOME) {
+                        popUpTo(AppNav.LOCK) {
+                            inclusive = AppNav.removeLockFromBackStack
+                        }
+                    }
+                },
+            )
+        }
+        composable(AppNav.HOME) {
+            HomeScreen()
+        }
     }
 }
