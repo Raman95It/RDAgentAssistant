@@ -7,9 +7,8 @@ import org.junit.Test
 class FoundationSchemaTest {
     @Test
     fun databaseListsOnlyTheMarkerTable() {
-        assertEquals(listOf("foundation_marker"), FoundationSchema.tableNames)
+        assertEquals(listOf("foundation_marker", "customer"), FoundationSchema.tableNames)
         val joined = FoundationSchema.tableNames.joinToString(" ")
-        assertFalse(joined.contains("customer"))
         assertFalse(joined.contains("account"))
         assertFalse(joined.contains("collection"))
         assertFalse(joined.contains("financial"))

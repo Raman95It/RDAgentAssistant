@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +32,8 @@ import com.rdagent.assistant.R
 import com.rdagent.assistant.domain.lock.BiometricAvailability
 import com.rdagent.assistant.domain.lock.pinEntryRemainsAvailable
 import com.rdagent.assistant.domain.lock.shouldOfferBiometric
+import com.rdagent.assistant.ui.shell.FoundationScaffold
+import com.rdagent.assistant.ui.shell.foundationTouchTarget
 
 @Composable
 fun LockScreen(
@@ -44,6 +46,8 @@ fun LockScreen(
     var pin by remember { mutableStateOf("") }
     var cancelled by remember { mutableStateOf(false) }
     val shownAvailability = if (cancelled) BiometricAvailability.Cancelled else availability
+    val showPin = pinEntryRemainsAvailable(shownAvailability)
+    val showBiometric = shouldOfferBiometric(shownAvailability) && state.mode == LockMode.Enter
 
     LaunchedEffect(state.unlocked) {
         if (state.unlocked) {
@@ -51,7 +55,15 @@ fun LockScreen(
         }
     }
 
-    Scaffold { innerPadding ->
+    FoundationScaffold(
+        title = stringResource(
+            if (state.mode == LockMode.Enter) {
+                R.string.lock_title_enter
+            } else {
+                R.string.lock_title_create
+            },
+        ),
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -60,39 +72,43 @@ fun LockScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = stringResource(
-                    if (state.mode == LockMode.Enter) {
-                        R.string.lock_title_enter
-                    } else {
-                        R.string.lock_title_create
-                    },
-                ),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            if (pinEntryRemainsAvailable(shownAvailability)) {
+            if (showPin) {
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { pin = it },
                     label = { Text(stringResource(R.string.lock_pin_label)) },
                     visualTransformation = PasswordVisualTransformation(),
                 )
-                Button(onClick = { viewModel.submit(pin) }) {
+                Button(
+                    onClick = { viewModel.submit(pin) },
+                    modifier = Modifier.foundationTouchTarget(),
+                ) {
                     Text(stringResource(R.string.lock_submit))
                 }
             }
-            if (shouldOfferBiometric(shownAvailability) && state.mode == LockMode.Enter) {
-                Button(
-                    onClick = {
-                        cancelled = false
-                        showBiometricPrompt(
-                            activity = context as FragmentActivity,
-                            onSuccess = viewModel::onBiometricSuccess,
-                            onCancel = { cancelled = true },
-                        )
-                    },
-                ) {
-                    Text(stringResource(R.string.lock_biometric))
+            if (showBiometric) {
+                val onBiometric = {
+                    cancelled = false
+                    showBiometricPrompt(
+                        activity = context as FragmentActivity,
+                        onSuccess = viewModel::onBiometricSuccess,
+                        onCancel = { cancelled = true },
+                    )
+                }
+                if (showPin) {
+                    TextButton(
+                        onClick = onBiometric,
+                        modifier = Modifier.foundationTouchTarget(),
+                    ) {
+                        Text(stringResource(R.string.lock_biometric))
+                    }
+                } else {
+                    Button(
+                        onClick = onBiometric,
+                        modifier = Modifier.foundationTouchTarget(),
+                    ) {
+                        Text(stringResource(R.string.lock_biometric))
+                    }
                 }
             }
             val error = state.error

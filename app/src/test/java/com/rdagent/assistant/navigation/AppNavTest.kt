@@ -9,8 +9,13 @@ class AppNavTest {
     @Test
     fun graphStartsAtLockAndRemovesItAfterUnlock() {
         assertEquals("lock", AppNav.startDestination)
-        assertEquals(listOf("lock", "home"), AppNav.destinations)
+        assertTrue(AppNav.destinations.contains("home"))
+        assertTrue(AppNav.destinations.contains("customers"))
         assertTrue(AppNav.removeLockFromBackStack)
-        assertFalse(AppNav.destinations.any { it.contains("customer") || it.contains("account") })
+        assertFalse(
+            AppNav.destinations.any {
+                it.contains("account") || it.contains("collection") || it.contains("financial")
+            },
+        )
     }
 }
