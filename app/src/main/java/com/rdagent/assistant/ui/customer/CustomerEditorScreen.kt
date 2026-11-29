@@ -26,8 +26,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rdagent.assistant.R
+import com.rdagent.assistant.ui.shell.AnimatedErrorText
+import com.rdagent.assistant.ui.shell.AppearanceSaveButton
 import com.rdagent.assistant.ui.shell.FoundationScaffold
 import com.rdagent.assistant.ui.shell.foundationTouchTarget
+import com.rdagent.assistant.ui.theme.Appearance
 
 @Composable
 fun CustomerEditorScreen(
@@ -52,12 +55,7 @@ fun CustomerEditorScreen(
         ),
         onBack = onBack,
         primaryAction = {
-            Button(
-                onClick = viewModel::save,
-                modifier = Modifier.foundationTouchTarget(),
-            ) {
-                Text(stringResource(R.string.customer_save))
-            }
+            AppearanceSaveButton(onClick = viewModel::save)
         },
     ) { innerPadding ->
         Column(
@@ -101,28 +99,26 @@ fun CustomerEditorScreen(
             TextButton(
                 onClick = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
                 modifier = Modifier.foundationTouchTarget(),
+                shape = Appearance.controlShape,
             ) {
                 Text(stringResource(R.string.customer_photo_choose))
             }
             TextButton(
                 onClick = viewModel::onPhotoCleared,
                 modifier = Modifier.foundationTouchTarget(),
+                shape = Appearance.controlShape,
             ) {
                 Text(stringResource(R.string.customer_photo_remove))
             }
             val error = state.error
-            if (error != null) {
-                Text(
-                    text = stringResource(
-                        when (error) {
-                            EditorError.MissingName -> R.string.customer_error_name
-                            EditorError.MissingMobile -> R.string.customer_error_mobile
-                            EditorError.DuplicateMobile -> R.string.customer_error_duplicate
-                        },
-                    ),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            AnimatedErrorText(
+                when (error) {
+                    null -> null
+                    EditorError.MissingName -> stringResource(R.string.customer_error_name)
+                    EditorError.MissingMobile -> stringResource(R.string.customer_error_mobile)
+                    EditorError.DuplicateMobile -> stringResource(R.string.customer_error_duplicate)
+                },
+            )
         }
     }
 }

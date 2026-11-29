@@ -25,6 +25,9 @@ class CustomerListViewModel @Inject constructor(
     private val _photoPaths = MutableStateFlow<Map<Long, String>>(emptyMap())
     val photoPaths: StateFlow<Map<Long, String>> = _photoPaths
 
+    private val _loaded = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> = _loaded
+
     init {
         onQueryChange("")
     }
@@ -39,6 +42,7 @@ class CustomerListViewModel @Inject constructor(
                 val path = getCustomer.photoPath(fileName) ?: return@mapNotNull null
                 customer.id to path
             }.toMap()
+            _loaded.value = true
         }
     }
 }

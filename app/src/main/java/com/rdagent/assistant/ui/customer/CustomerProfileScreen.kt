@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -25,13 +25,17 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rdagent.assistant.R
 import com.rdagent.assistant.domain.customer.Customer
+import com.rdagent.assistant.ui.account.CustomerAccountsSection
 import com.rdagent.assistant.ui.shell.FoundationScaffold
 import com.rdagent.assistant.ui.shell.foundationTouchTarget
+import com.rdagent.assistant.ui.theme.Appearance
 
 @Composable
 fun CustomerProfileScreen(
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
+    onAddAccount: (Long) -> Unit,
+    onOpenAccount: (Long) -> Unit,
     viewModel: CustomerProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -43,7 +47,7 @@ fun CustomerProfileScreen(
             {
                 IconButton(onClick = { onEdit(shown.id) }) {
                     Icon(
-                        imageVector = Icons.Filled.Edit,
+                        imageVector = Icons.Rounded.Edit,
                         contentDescription = stringResource(R.string.customer_edit),
                     )
                 }
@@ -86,7 +90,10 @@ fun CustomerProfileScreen(
                     },
                     value = "",
                 )
-                DetailRow(stringResource(R.string.customer_no_accounts), "")
+                CustomerAccountsSection(
+                    onAdd = { onAddAccount(customer.id) },
+                    onOpen = onOpenAccount,
+                )
                 ActivationButton(customer = customer, onSetActive = viewModel::setActive)
             }
         }
@@ -115,6 +122,7 @@ private fun ActivationButton(
         modifier = Modifier
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .foundationTouchTarget(),
+        shape = Appearance.controlShape,
     ) {
         Text(
             stringResource(

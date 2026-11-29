@@ -110,16 +110,23 @@ The app SHALL let the agent deactivate a customer and activate that customer aga
 - **THEN** the customer is shown as active
 - **AND** the customer ID is unchanged
 
-### Requirement: Profile shows associated RD accounts
+### Requirement: Profile lists associated RD accounts
 
-The profile SHALL show the RD accounts associated with the customer, and the app SHALL NOT create, edit, or store an RD account from the customer profile.
+The profile SHALL show each RD account associated with the customer. The profile SHALL offer a way to add an RD account for that customer and a way to open a listed account. The profile SHALL NOT edit an account's fields itself.
 
 #### Scenario: No RD account is stored
 
 - **WHEN** the agent opens a profile and no RD account is stored for that customer
 - **THEN** the profile shows that no RD account is associated
 
-#### Scenario: Profile does not manage RD accounts
+#### Scenario: Profile lists only that customer's accounts
+
+- **WHEN** the agent opens a profile for a customer who has one or more RD accounts
+- **THEN** the profile lists each of those accounts
+- **AND** the list does not include an account associated with a different customer
+
+#### Scenario: Profile opens an account
 
 - **WHEN** the agent views a customer's profile
-- **THEN** the profile does not offer a way to create or edit an RD account
+- **THEN** the profile offers a way to add an RD account for that customer
+- **AND** the profile offers a way to open a listed account

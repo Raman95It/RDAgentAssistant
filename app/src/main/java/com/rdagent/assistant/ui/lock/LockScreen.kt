@@ -3,15 +3,27 @@ package com.rdagent.assistant.ui.lock
 import android.content.Context
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import com.rdagent.assistant.ui.shell.AnimatedErrorText
+import com.rdagent.assistant.ui.shell.ScaffoldBar
+import com.rdagent.assistant.ui.theme.Appearance
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +67,11 @@ fun LockScreen(
         }
     }
 
+    var showForm by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(700)
+        showForm = true
+    }
     FoundationScaffold(
         title = stringResource(
             if (state.mode == LockMode.Enter) {
@@ -63,69 +80,138 @@ fun LockScreen(
                 R.string.lock_title_create
             },
         ),
+        bar = ScaffoldBar.Medium,
     ) { innerPadding ->
+        Crossfade(targetState = showForm, label = "lock-splash") { ready ->
+            if (!ready) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier
+                            .size(108.dp)
+                            .testTag("lock-splash-icon"),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            } else {
+                LockForm(
+                    innerPadding = innerPadding,
+                    showPin = showPin,
+                    showBiometric = showBiometric,
+                    pin = pin,
+                    onPinChange = { pin = it },
+                    onSubmit = { viewModel.submit(pin) },
+                    onBiometric = {
+                        cancelled = false
+                        showBiometricPrompt(
+                            activity = context as FragmentActivity,
+                            onSuccess = viewModel::onBiometricSuccess,
+                            onCancel = { cancelled = true },
+                        )
+                    },
+                    error = state.error,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun LockIntro(
+    showForm: Boolean,
+    form: @Composable () -> Unit,
+) {
+    Crossfade(targetState = showForm, label = "lock-intro") { ready ->
+        if (!ready) {
+            Box(modifier = Modifier.fillMaxSize().testTag("lock-splash"), contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.size(108.dp).testTag("lock-splash-icon"),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        } else {
+            Box(modifier = Modifier.testTag("lock-pin-form")) {
+                form()
+            }
+        }
+    }
+}
+
+@Composable
+private fun LockForm(
+    innerPadding: androidx.compose.foundation.layout.PaddingValues,
+    showPin: Boolean,
+    showBiometric: Boolean,
+    pin: String,
+    onPinChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onBiometric: () -> Unit,
+    error: com.rdagent.assistant.ui.lock.LockError?,
+) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(Appearance.screenInset)
+                .testTag("lock-pin-form"),
+            verticalArrangement = Arrangement.spacedBy(Appearance.screenInset),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (showPin) {
                 OutlinedTextField(
                     value = pin,
-                    onValueChange = { pin = it },
+                    onValueChange = onPinChange,
                     label = { Text(stringResource(R.string.lock_pin_label)) },
+                    leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
                     visualTransformation = PasswordVisualTransformation(),
+                    shape = Appearance.controlShape,
                 )
                 Button(
-                    onClick = { viewModel.submit(pin) },
+                    onClick = onSubmit,
                     modifier = Modifier.foundationTouchTarget(),
+                    shape = Appearance.controlShape,
                 ) {
+                    Icon(Icons.Rounded.Lock, contentDescription = null)
                     Text(stringResource(R.string.lock_submit))
                 }
             }
             if (showBiometric) {
-                val onBiometric = {
-                    cancelled = false
-                    showBiometricPrompt(
-                        activity = context as FragmentActivity,
-                        onSuccess = viewModel::onBiometricSuccess,
-                        onCancel = { cancelled = true },
-                    )
-                }
                 if (showPin) {
                     TextButton(
                         onClick = onBiometric,
                         modifier = Modifier.foundationTouchTarget(),
+                        shape = Appearance.controlShape,
                     ) {
+                        Icon(Icons.Rounded.Lock, contentDescription = null)
                         Text(stringResource(R.string.lock_biometric))
                     }
                 } else {
                     Button(
                         onClick = onBiometric,
                         modifier = Modifier.foundationTouchTarget(),
+                        shape = Appearance.controlShape,
                     ) {
+                        Icon(Icons.Rounded.Lock, contentDescription = null)
                         Text(stringResource(R.string.lock_biometric))
                     }
                 }
             }
-            val error = state.error
-            if (error != null) {
-                Text(
-                    text = stringResource(
-                        if (error == LockError.Wrong) {
-                            R.string.lock_error_wrong
-                        } else {
-                            R.string.lock_error_format
-                        },
-                    ),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            AnimatedErrorText(
+                when (error) {
+                    null -> null
+                    LockError.Wrong -> stringResource(R.string.lock_error_wrong)
+                    else -> stringResource(R.string.lock_error_format)
+                },
+            )
         }
-    }
 }
 
 internal fun biometricAvailability(context: Context): BiometricAvailability {

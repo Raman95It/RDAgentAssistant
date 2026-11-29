@@ -15,15 +15,15 @@ The app SHALL open its on-device database when the device has no network connect
 - **WHEN** the device has no network connection and the user opens the app
 - **THEN** the app opens its on-device database successfully
 
-### Requirement: Business records are absent
+### Requirement: On-device records include agent funds
 
-The on-device database SHALL store customer records and SHALL NOT contain RD account, collection, or financial records.
+The on-device database SHALL store customer records, RD account records, installment records, collection records, and agent-funded records, and SHALL NOT contain a remittance record.
 
-#### Scenario: Database has no business records
+#### Scenario: Database stores a funding
 
-- **WHEN** the on-device database is inspected after a customer has been saved
-- **THEN** it contains that customer record
-- **AND** it contains no RD account, collection, or financial records
+- **WHEN** the on-device database is inspected after a customer, an RD account, an installment, a collection, and a funding have been saved
+- **THEN** it contains that customer record, that RD account record, that installment record, that collection record, and that funding record
+- **AND** it contains no remittance record
 
 ### Requirement: PIN is not stored as plain text
 
